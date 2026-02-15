@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic Tac Toe | Dipali Kawade</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background: linear-gradient(135deg,#000428,#004e92);
+overflow:hidden;
+}
+
+/* Animated background */
+body::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background: radial-gradient(circle,#00f2ff22,#000000);
+animation: rotateBG 10s linear infinite;
+}
+
+@keyframes rotateBG{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+.container{
+position:relative;
+background: rgba(255,255,255,0.05);
+padding:35px;
+border-radius:20px;
+backdrop-filter: blur(20px);
+box-shadow:0 0 40px #00f2ff44;
+text-align:center;
+z-index:1;
+}
+
+.title{
+color:white;
+font-size:32px;
+margin-bottom:10px;
+text-shadow:0 0 15px #00f2ff;
+}
+
+.status{
+color:#00f2ff;
+margin-bottom:20px;
+font-size:18px;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(3,110px);
+grid-gap:12px;
+justify-content:center;
+}
+
+.cell{
+width:110px;
+height:110px;
+background:rgba(255,255,255,0.08);
+border-radius:15px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:45px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.cell:hover{
+transform:scale(1.1);
+background:rgba(255,255,255,0.15);
+}
+
+.X{
+color:#00ff88;
+text-shadow:
+0 0 10px #00ff88,
+0 0 20px #00ff88,
+0 0 40px #00ff88;
+}
+
+.O{
+color:#ff0055;
+text-shadow:
+0 0 10px #ff0055,
+0 0 20px #ff0055,
+0 0 40px #ff0055;
+}
+
+button{
+margin-top:20px;
+padding:12px 25px;
+border:none;
+border-radius:30px;
+font-size:16px;
+background: linear-gradient(45deg,#00f2ff,#00ff88);
+color:black;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.1);
+box-shadow:0 0 20px #00f2ff;
+}
+
+footer{
+color:white;
+font-size:12px;
+margin-top:15px;
+opacity:0.7;
+}
+
+.win{
+animation: winnerGlow 1s infinite alternate;
+}
+
+@keyframes winnerGlow{
+from{box-shadow:0 0 10px #fff;}
+to{box-shadow:0 0 25px #00ffea;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="title">Tic Tac Toe</div>
+
+<div class="status" id="status">
+Player X Turn
+</div>
+
+<div class="board">
+
+<div class="cell" onclick="play(this,0)"></div>
+<div class="cell" onclick="play(this,1)"></div>
+<div class="cell" onclick="play(this,2)"></div>
+
+<div class="cell" onclick="play(this,3)"></div>
+<div class="cell" onclick="play(this,4)"></div>
+<div class="cell" onclick="play(this,5)"></div>
+
+<div class="cell" onclick="play(this,6)"></div>
+<div class="cell" onclick="play(this,7)"></div>
+<div class="cell" onclick="play(this,8)"></div>
+
+</div>
+
+<button onclick="restart()">Restart Game</button>
+
+<footer>Designed by Dipali Kawade</footer>
+
+</div>
+
+<script>
+
+let board=["","","","","","","","",""];
+let currentPlayer="X";
+let gameActive=true;
+
+const winPatterns=[
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+function play(cell,index){
+
+if(board[index]!=""||!gameActive)return;
+
+board[index]=currentPlayer;
+
+cell.innerText=currentPlayer;
+cell.classList.add(currentPlayer);
+
+checkWinner();
+
+currentPlayer=currentPlayer==="X"?"O":"X";
+
+if(gameActive)
+document.getElementById("status").innerText=
+"Player "+currentPlayer+" Turn";
+
+}
+
+function checkWinner(){
+
+for(let pattern of winPatterns){
+
+let a=pattern[0];
+let b=pattern[1];
+let c=pattern[2];
+
+if(board[a]&&board[a]==board[b]&&board[a]==board[c]){
+
+highlightWin(pattern);
+
+document.getElementById("status").innerText=
+"🎉 Player "+board[a]+" Wins!";
+
+gameActive=false;
+return;
+
+}
+
+}
+
+if(!board.includes("")){
+document.getElementById("status").innerText=
+"🤝 Game Draw";
+gameActive=false;
+}
+
+}
+
+function highlightWin(pattern){
+
+const cells=document.querySelectorAll(".cell");
+
+pattern.forEach(i=>{
+cells[i].classList.add("win");
+});
+
+}
+
+function restart(){
+
+board=["","","","","","","","",""];
+currentPlayer="X";
+gameActive=true;
+
+document.getElementById("status").innerText=
+"Player X Turn";
+
+document.querySelectorAll(".cell").forEach(cell=>{
+cell.innerText="";
+cell.classList.remove("X","O","win");
+});
+
+}
+
+</script>
+
+</body>
+</html>
